@@ -75,12 +75,12 @@ Pages other than login/register require an authenticated session. Unauthenticate
 
 6. Open **http://localhost:3000** (or your `PORT`) → you will be sent to the login page.
 
-7. **For Google SSO**
-When creating your .env file
-USE:
-GOOGLE_CLIENT_ID=4191886243-pumumj152bigv5crvf6l623qtauimcd2.apps.googleusercontent.com
-GOOGLE_CLIENT_SECRET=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
-GOOGLE_CALLBACK_URL=http://localhost:3000/api/auth/google/callback
+7. **For Google SSO** |
+When creating your .env file add
+|---|---|---|
+|  GOOGLE_CLIENT_ID=4191886243-pumumj152bigv5crvf6l623qtauimcd2.apps.googleusercontent.com |
+|  GOOGLE_CLIENT_SECRET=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 |
+|  GOOGLE_CALLBACK_URL=http://localhost:3000/api/auth/google/callback |
 
 9. **Try it out:** click *Register* and create an account. A new account has no vehicles, so go to **My Vehicle → Import CSV** and upload the included `sample-vehicles.csv` (required columns: `make`, `model`, `model_year`, `current_mileage`; optional: `vin`, `nickname`, `trim`, `engine`, `transmission`, `body_type`, `image_url`). Then use the Maintenance page to add schedule items.
 
