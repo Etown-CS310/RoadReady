@@ -18,6 +18,8 @@
 -- Demo vehicle ownership distribution: 1, 1, 2, 2, and 3 vehicles.
 -- Total: 5 users and 9 vehicles.
 -- ============================================================
+CREATE DATABASE IF NOT EXISTS roadready;
+USE roadready;
 
 SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 1;
