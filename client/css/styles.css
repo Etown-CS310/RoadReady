@@ -1792,3 +1792,86 @@ body.dark-mode #vehicleForm .reset {
         gap: 20px;
     }
 }
+
+/* =========================================
+   MAINTENANCE, VEHICLE & GUIDE DARK MODE
+   ========================================= */
+
+/* Maintenance form fields */
+body.dark-mode .vehicle-selector select,
+body.dark-mode .form-grid select,
+body.dark-mode .form-grid input,
+body.dark-mode .form-grid textarea {
+    background-color: #202535 !important;
+    color: #f1f3f9 !important;
+    border: 1px solid #626b80 !important;
+}
+
+body.dark-mode .form-grid input::placeholder,
+body.dark-mode .form-grid textarea::placeholder {
+    color: #b8c0d0 !important;
+}
+
+body.dark-mode .form-grid select:focus,
+body.dark-mode .form-grid input:focus,
+body.dark-mode .form-grid textarea:focus {
+    background-color: #292e40 !important;
+    color: #fff !important;
+    border-color: #a9c7ff !important;
+}
+
+/* Vehicle selection cards */
+body.dark-mode .vehicle-list-card {
+    background-color: #222635 !important;
+    border: 1px solid #454c60 !important;
+    color: #f1f3f9 !important;
+}
+
+body.dark-mode .vehicle-list-card:hover,
+body.dark-mode .vehicle-list-card.selected {
+    background-color: #292e40 !important;
+    border-color: #a9c7ff !important;
+}
+
+body.dark-mode .vehicle-list-card span,
+body.dark-mode .vehicle-list-card small {
+    color: #c0c6d4 !important;
+}
+
+/* Maintenance guide links */
+body.dark-mode .guide-link {
+    color: #c0c6d4 !important;
+}
+
+body.dark-mode .guide-link:hover,
+body.dark-mode .guide-link.selected {
+    background-color: #292e40 !important;
+    color: #a9c7ff !important;
+}
+
+/* Guide article */
+body.dark-mode .guide-article {
+    color: #f1f3f9 !important;
+}
+
+body.dark-mode .guide-summary {
+    color: #c0c6d4 !important;
+}
+
+body.dark-mode .guide-body {
+    color: #f1f3f9 !important;
+}
+
+/* Risk warning box */
+body.dark-mode .risk-box {
+    background-color: #382b2b !important;
+    border-color: #754747 !important;
+}
+
+body.dark-mode .risk-box h3 {
+    color: #ffb3a7 !important;
+}
+
+body.dark-mode .risk-box p {
+    color: #f0c9c2 !important;
+}
