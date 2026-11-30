@@ -1,0 +1,10 @@
+.gcloudignore
+.git
+.gitignore
+.env
+.env.*
+!.env.example
+node_modules/
+server/uploads/
+*.log
+.DS_Store

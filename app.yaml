@@ -1,0 +1,13 @@
+runtime: nodejs22
+env: standard
+
+# Google App Engine Standard starts the app using the package.json start script.
+instance_class: F2
+
+automatic_scaling:
+  min_instances: 0
+  max_instances: 2
+  target_cpu_utilization: 0.65
+
+# Set DB_*, SESSION_SECRET, and optional API/OAuth values in the App Engine
+# service configuration or Secret Manager. Never commit credentials here.

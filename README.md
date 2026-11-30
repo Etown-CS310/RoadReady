@@ -26,7 +26,23 @@ Pages other than login/register require an authenticated session. Unauthenticate
 
 ### Prerequisites
 - Node.js 18 or newer (tested on Node 22)
-- MySQL 8+ (or MariaDB 10.5+, e.g. XAMPP)
+- MySQL 8+ or MariaDB 10.4.32+ (the included fresh-install SQL targets MariaDB 10.4.32 / MySQL 8+)
+
+### Demo Login Accounts
+
+The `setup.sql` file includes five demo accounts with valid bcrypt password hashes. After importing the database, you can use any of the following accounts to log in:
+
+| Email | Password |
+|---|---|
+| sam.rivera@example.com | `MapleRoad!47` |
+| jamie.chen@example.com | `SilverTire!83` |
+| alicia.gomez@example.com | `CedarDrive!26` |
+| marcus.webb@example.com | `AmberWrench!59` |
+| priya.patel@example.com | `RiverTrail!72` |
+
+These accounts are provided for local development and testing. You can log in using an existing demo account or register a new account through the registration page.
+
+**Note:** These demo accounts and their associated sample vehicles are inserted when you run `setup.sql`.
 
 ### Steps
 
@@ -44,9 +60,9 @@ Pages other than login/register require an authenticated session. Unauthenticate
 
 3. **Load the schema and sample data**
    ```bash
-   mysql -u <your_user> -p roadready < roadready_database.sql
+   mysql -u <your_user> -p roadready < setup.sql
    ```
-   (Or paste/import `roadready_database.sql` in phpMyAdmin with the `roadready` database selected.) The script creates all tables and views and is safe to re-run.
+   (Or import `setup.sql` in phpMyAdmin with the `roadready` database selected.) This is a **fresh-install script** intended for an empty database. Run it once; it inserts sample rows with fixed IDs and is not an idempotent migration.
 
 4. **Configure environment variables** – copy the template and fill it in:
    ```bash
@@ -75,36 +91,60 @@ Pages other than login/register require an authenticated session. Unauthenticate
 
 6. Open **http://localhost:3000** (or your `PORT`) → you will be sent to the login page.
 
-7. **For Google SSO** |
-When creating your .env file add
-```bash
-GOOGLE_CLIENT_ID=4191886243-pumumj152bigv5crvf6l623qtauimcd2.apps.googleusercontent.com
-GOOGLE_CLIENT_SECRET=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
-GOOGLE_CALLBACK_URL=http://localhost:3000/api/auth/google/callback
-```
-9. **Try it out:** click *Register* and create an account. A new account has no vehicles, so go to **My Vehicle → Import CSV** and upload the included `sample-vehicles.csv` (required columns: `make`, `model`, `model_year`, `current_mileage`; optional: `vin`, `nickname`, `trim`, `engine`, `transmission`, `body_type`, `image_url`). Then use the Maintenance page to add schedule items.
+7. **Optional: configure Google Sign-In**
+   Add these values to your private `.env` file:
+   ```dotenv
+    GOOGLE_CLIENT_ID=4191886243-pumumj152bigv5crvf6l623qtauimcd2.apps.googleusercontent.com
+    GOOGLE_CLIENT_SECRET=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
+    GOOGLE_CALLBACK_URL=http://localhost:3000/api/auth/google/callback
+   ```
+   In Google Cloud Console, register the exact callback URL as an authorized redirect URI. The current callback token exchange in `server/routes/auth.js` also hard-codes the localhost callback URL, so Google Sign-In is currently configured for local development; update that code before deploying under a different domain.
 
-   > The sample users in the SQL file use placeholder password hashes, so they cannot log in. They exist only as test rows; register a real account instead.
+8. **Try it out:** You can either log in using one of the demo accounts listed in the **Demo Login Accounts** section above or click **Register** to create a new account.
 
-Quick connectivity check: `GET /api/test-db` returns `{"success":true,"message":"Connected to MySQL",...}`.
+   If you register a new account, it will start without any vehicles. Navigate to **My Vehicle → Import CSV** and upload the included `sample-vehicles.csv` file.
+
+   The CSV requires the following columns: `make`, `model`, `model_year`, and `current_mileage`.
+
+   Optional columns include: `vin`, `nickname`, `trim`, `engine`, `transmission`, `body_type`, and `image_url`.
+
+   Once you have added vehicles, visit the **Maintenance** page to add maintenance schedule items and explore the other features.
+
+   > **Demo accounts:** The sample users included in `setup.sql` have valid bcrypt password hashes and can log in using the email addresses and passwords listed in the **Demo Login Accounts** section. They are provided for local development and testing.
+
+   **Quick connectivity check:** `GET /api/test-db` returns a JSON response confirming the database connection:
+
+   ```json
+   {
+     "success": true,
+     "message": "Connected to MySQL"
+   }
 
 ---
 
 ## 3. Database Design
 
-### ERD
+### Entity Relationship Diagram (ERD)
+
+The RoadReady database contains ten tables and three views. The schema supports user accounts, vehicle ownership and sharing, maintenance scheduling, service history, maintenance guides, vehicle photos, and both standard and custom reminders.
 
 ```mermaid
 erDiagram
     users ||--o{ user_vehicles : "has access to"
     vehicles ||--o{ user_vehicles : "shared with"
-    vehicles ||--o{ vehicle_maintenance_schedule : "has upcoming"
-    vehicles ||--o{ maintenance_history : "has completed"
+
+    vehicles ||--o{ vehicle_maintenance_schedule : "has scheduled maintenance"
+    vehicles ||--o{ maintenance_history : "has service history"
+    vehicles ||--o{ vehicle_photos : "has photos"
+
     maintenance_types ||--o{ vehicle_maintenance_schedule : "classifies"
     maintenance_types ||--o{ maintenance_history : "classifies"
-    maintenance_types ||--o| maintenance_guide_articles : "explained by"
+    maintenance_types ||--o| maintenance_guide_articles : "has guide"
+
     users ||--o{ reminders : "owns"
     vehicle_maintenance_schedule ||--o{ reminders : "triggers"
+
+    user_vehicles ||--o{ custom_reminders : "has custom reminders"
 
     users {
         int id PK
@@ -115,6 +155,7 @@ erDiagram
         timestamp created_at
         timestamp updated_at
     }
+
     vehicles {
         int id PK
         varchar vin UK
@@ -129,27 +170,35 @@ erDiagram
         int current_mileage
         varchar image_url
         decimal estimated_value
+        timestamp created_at
+        timestamp updated_at
     }
+
     user_vehicles {
-        int user_id PK,FK
-        int vehicle_id PK,FK
+        int user_id PK, FK
+        int vehicle_id PK, FK
         varchar role
         timestamp created_at
     }
+
     maintenance_types {
         int id PK
         varchar name UK
         int default_interval_miles
         int default_interval_months
+        timestamp created_at
     }
+
     maintenance_guide_articles {
         int id PK
-        int maintenance_type_id FK,UK
+        int maintenance_type_id FK, UK
         varchar title
         varchar summary
         text body_markdown
         text risks_if_skipped
+        timestamp updated_at
     }
+
     vehicle_maintenance_schedule {
         int id PK
         int vehicle_id FK
@@ -158,7 +207,10 @@ erDiagram
         date due_date
         varchar status
         varchar notes
+        timestamp created_at
+        timestamp updated_at
     }
+
     maintenance_history {
         int id PK
         int vehicle_id FK
@@ -168,7 +220,9 @@ erDiagram
         int cost_cents
         varchar shop_name
         varchar notes
+        timestamp created_at
     }
+
     reminders {
         int id PK
         int user_id FK
@@ -177,25 +231,66 @@ erDiagram
         int lead_time_days
         varchar channel
         timestamp sent_at
+        timestamp created_at
+    }
+
+    vehicle_photos {
+        int id PK
+        int vehicle_id FK
+        varchar image_url
+        timestamp created_at
+    }
+
+    custom_reminders {
+        int id PK
+        int user_id FK
+        int vehicle_id FK
+        varchar name
+        date due_date
+        int due_mileage
+        varchar notes
+        timestamp completed_at
+        timestamp created_at
+        timestamp updated_at
     }
 ```
 
-### Tables
+### Database Tables
 
 | Table | Purpose |
 |---|---|
-| `users` | Accounts. Stores a **bcrypt hash** in `password_hash` (never plaintext). `email` is unique. |
-| `vehicles` | Vehicle details (VIN unique, make/model/year, mileage, cached `estimated_value`). |
-| `user_vehicles` | Many-to-many link between users and vehicles (`role` = owner/family). Every vehicle/maintenance query is scoped through this table so users only see their own data. |
-| `maintenance_types` | Catalog of service types (Oil Change, Tire Rotation, ...). New types are created when a user picks "Other". |
-| `maintenance_guide_articles` | One guide article per maintenance type, shown on the Maintenance Guide page. |
-| `vehicle_maintenance_schedule` | Upcoming/planned maintenance per vehicle (`status`: `good`, `soon`, `overdue`, `completed`). |
-| `maintenance_history` | Completed services per vehicle (date, mileage, cost, shop). Marking a schedule item complete adds a row here. |
-| `reminders` | Reserved for notification settings tied to schedule items (not yet used by the API; planned for the final version). |
+| `users` | Stores user accounts, including email addresses, bcrypt password hashes, names, and profile images. |
+| `vehicles` | Stores vehicle information, including VIN, make, model, year, trim, engine, transmission, mileage, photos' primary image URL, and estimated value. |
+| `user_vehicles` | Connects users to vehicles through a many-to-many relationship. Stores each user's access role for a vehicle. |
+| `maintenance_types` | Stores the maintenance service catalog, including default mileage and time intervals. |
+| `maintenance_guide_articles` | Stores maintenance guide articles associated with maintenance types. Each maintenance type can have one guide article. |
+| `vehicle_maintenance_schedule` | Stores upcoming maintenance tasks for vehicles, including due mileage, due dates, status, and notes. |
+| `maintenance_history` | Records completed maintenance services, including service date, mileage, cost, repair shop, and notes. |
+| `reminders` | Stores standard reminders associated with users and scheduled maintenance items, including notification lead times and delivery channel. |
+| `vehicle_photos` | Stores additional photo URLs associated with vehicles. |
+| `custom_reminders` | Stores user-created reminders for vehicles, including custom names, due dates, due mileage, notes, and completion timestamps. |
 
-Views used by the dashboard: `vehicle_next_service`, `vehicle_maintenance_this_year`, `vehicle_status`.
+### Database Views
 
-Foreign keys use `ON DELETE CASCADE` where child rows should disappear with their parent (e.g., deleting a vehicle removes its schedule and history).
+The database also defines three views used to summarize vehicle maintenance information:
+
+| View | Purpose |
+|---|---|
+| `vehicle_next_service` | Returns the next scheduled maintenance mileage for each vehicle that has an incomplete maintenance item. |
+| `vehicle_maintenance_this_year` | Summarizes the number of completed maintenance services and total service costs for each vehicle during the current year. |
+| `vehicle_status` | Calculates an overall maintenance status for each vehicle based on its incomplete scheduled maintenance items (`overdue`, `soon`, or `good`). |
+
+### Relationships and Data Integrity
+
+- **Users and vehicles:** The `user_vehicles` table connects users and vehicles, allowing multiple users to have access to vehicles and users to manage multiple vehicles.
+- **Vehicle maintenance:** Each vehicle can have multiple scheduled maintenance items and maintenance history records.
+- **Maintenance types:** Scheduled maintenance and service history records reference the maintenance type catalog.
+- **Maintenance guides:** Each guide article belongs to one maintenance type. The unique constraint on `maintenance_type_id` prevents multiple guide articles for the same type.
+- **Vehicle photos:** Each vehicle can have multiple associated photo records.
+- **Standard reminders:** Each reminder belongs to a user and references a scheduled maintenance item.
+- **Custom reminders:** Each custom reminder references a user-vehicle relationship through the composite foreign key (`user_id`, `vehicle_id`). This ensures that a custom reminder is associated with a vehicle the user has access to.
+
+Foreign keys use `ON DELETE CASCADE` where appropriate so that dependent records are removed when their parent records are deleted. For example, deleting a vehicle removes its associated user access records, maintenance schedule, maintenance history, vehicle photos, and custom reminders.
 
 ---
 
@@ -342,6 +437,18 @@ Returns the user's first vehicle plus `nextService`, `maintenanceThisYear` (`ser
 #### `GET /api/maintenance-guide` 🔒
 Returns `{ "success": true, "user": {...}, "guides": [ { "id", "maintenance_type_id", "category", "title", "summary", "body_markdown", "risks_if_skipped", "updated_at" } ] }`. Status: `200`, `401`, `500`.
 
+### Reminders & Vehicle Photos
+
+The current source also implements these authenticated routes:
+
+- `GET /api/reminders` — list the signed-in user's reminders.
+- `POST /api/reminders` — create a custom reminder.
+- `PATCH /api/reminders/:id` — update a reminder.
+- `DELETE /api/reminders/:id` — delete a reminder.
+- `GET /api/vehicle-photos` and `POST /api/vehicle-photos` — list and upload vehicle photos (multipart upload).
+
+Vehicle photo uploads are stored locally under `server/uploads/vehicle-photos/` by the current implementation.
+
 ### Utility
 
 #### `GET /api/test-db`
@@ -371,30 +478,35 @@ server/
   server.js              Express app, sessions, page protection, static files
   db.js                  MySQL connection pool (settings from .env)
   middleware/auth.js     requireLogin / requirePageLogin
-  routes/                auth, dashboard, maintenance, maintenance-guide, vehicle
+  routes/                auth, dashboard, maintenance, maintenance-guide, vehicle,
+                         reminders, vehicle photos, vehicle registration
+  uploads/               created at runtime for uploaded vehicle photos
 client/
   components/            shared navbar + footer
   css/styles.css
   js/                    app.js (shared), reminders.js, auth/*, pages/*
 web/                     protected pages (dashboard, maintenance, vehicle, reminders, guide)
 forms/                   login, register, logout, profile
-roadready_database.sql   schema, views, sample data
+sql/                     various old sql scripts for database updates  
+setup.sql                fresh-install schema, views, and sample data
 sample-vehicles.csv      example file for the CSV import
 .env.example             environment variable template
 ```
 
 ---
 
-## 6. Known Limitations / Planned Work
+## 6. Known Limitations
 
-- Custom reminders and "completed" flags on the **Reminders** page are stored in the browser (`localStorage`), not the database. Moving them to the `reminders` table through the API is planned for the final version. (Scheduled items can already be completed/deleted in the database from the **Maintenance** page.)
+- The Reminders page uses the reminders API and database-backed custom reminders; browser `localStorage` is also used for selected-vehicle state and migration of older local reminder data.
 - There is no UI yet for logging a past service directly into `maintenance_history` or for editing a vehicle's mileage.
 - Estimated value requires an Auto.dev API key.
-- Sessions use the default in-memory store, so users are signed out when the server restarts.
+- Sessions use the default in-memory store, so users are signed out when the server restarts. Use a persistent session store for production or multi-instance deployment.
+- Vehicle photos are currently written to the server's local `server/uploads` directory. That storage is not durable on ephemeral or multi-instance cloud deployments; use a persistent object store (such as Google Cloud Storage) before relying on photo uploads in production.
+- The included `app.yaml` is a starting point for Google App Engine Standard. Configure database connectivity and environment variables in the deployment environment; do not put secrets in `app.yaml`.
 
 ---
 
-## 7. Team Contributions (Milestone 2)
+## 7. Team Contributions
 
 | Team member | Contributions |
 |---|---|

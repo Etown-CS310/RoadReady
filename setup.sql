@@ -18,8 +18,6 @@
 -- Demo vehicle ownership distribution: 1, 1, 2, 2, and 3 vehicles.
 -- Total: 5 users and 9 vehicles.
 -- ============================================================
-CREATE DATABASE IF NOT EXISTS roadready;
-USE roadready;
 
 SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 1;
@@ -272,15 +270,15 @@ INSERT INTO users (id, email, password_hash, full_name, avatar_url) VALUES
 INSERT INTO vehicles
 (id, vin, nickname, make, model, model_year, trim, engine, transmission, body_type, current_mileage, image_url, estimated_value)
 VALUES
-(1, '19UUA56603A012345', 'Blue', 'Acura', 'TL', 2003, 'Base', '3.2L V6', 'Automatic', 'Sedan', 142850, NULL, 4200.00),
-(2, '2HGFC2F59JH123456', 'Civic', 'Honda', 'Civic', 2018, 'LX', '2.0L I4', 'CVT', 'Sedan', 61200, NULL, 13500.00),
-(3, '2T3P1RFV0LC123456', 'RAV4', 'Toyota', 'RAV4', 2020, 'XLE', '2.5L I4', 'Automatic', 'SUV', 34500, NULL, 22800.00),
-(4, '1FTFW1ET5EFA12345', 'The Hauler', 'Ford', 'F-150', 2015, 'XLT', '5.0L V8', 'Automatic', 'Truck', 98750, NULL, 18900.00),
-(5, '4S4BSANC5G3123456', 'Outback', 'Subaru', 'Outback', 2016, 'Premium', '2.5L H4', 'CVT', 'Wagon', 88000, NULL, 14200.00),
-(6, 'KM8J3CA46NU123456', 'Tucson', 'Hyundai', 'Tucson', 2022, 'SEL', '2.5L I4', 'Automatic', 'SUV', 28600, NULL, 21800.00),
-(7, 'JM3KFBCM5K0123456', 'CX-5', 'Mazda', 'CX-5', 2019, 'Touring', '2.5L I4', 'Automatic', 'SUV', 70400, NULL, 16900.00),
-(8, '5XYPHDA55MG123456', 'Telluride', 'Kia', 'Telluride', 2021, 'EX', '3.8L V6', 'Automatic', 'SUV', 51200, NULL, 25700.00),
-(9, '1GCUYDED7HZ123456', 'Silverado', 'Chevrolet', 'Silverado 1500', 2017, 'LT', '5.3L V8', 'Automatic', 'Truck', 112300, NULL, 20500.00);
+(1, '19UUA56603A012345', 'Blue', 'Acura', 'TL', 2003, 'Base', '3.2L V6', 'Automatic', 'Sedan', 142850, 'images/2003 Acura TL Base.webp', 4200.00),
+(2, '2HGFC2F59JH123456', 'Civic', 'Honda', 'Civic', 2018, 'LX', '2.0L I4', 'CVT', 'Sedan', 61200, 'images/2018 Honda Civic LX.jpg', 13500.00),
+(3, '2T3P1RFV0LC123456', 'RAV4', 'Toyota', 'RAV4', 2020, 'XLE', '2.5L I4', 'Automatic', 'SUV', 34500, 'images/2020 Toyota RAV4 XLE.webp', 22800.00),
+(4, '1FTFW1ET5EFA12345', 'The Hauler', 'Ford', 'F-150', 2015, 'XLT', '5.0L V8', 'Automatic', 'Truck', 98750, 'images/2015 Ford F-150 XLT.jpg', 18900.00),
+(5, '4S4BSANC5G3123456', 'Outback', 'Subaru', 'Outback', 2016, 'Premium', '2.5L H4', 'CVT', 'Wagon', 88000, 'images/2016 Subaru Outback Premium.jpg', 14200.00),
+(6, 'KM8J3CA46NU123456', 'Tucson', 'Hyundai', 'Tucson', 2022, 'SEL', '2.5L I4', 'Automatic', 'SUV', 28600, 'images/2022 Hyundai Tucson SEL.jpg', 21800.00),
+(7, 'JM3KFBCM5K0123456', 'CX-5', 'Mazda', 'CX-5', 2019, 'Touring', '2.5L I4', 'Automatic', 'SUV', 70400, 'images/2019 Mazda CX-5 Touring.jpg', 16900.00),
+(8, '5XYPHDA55MG123456', 'Telluride', 'Kia', 'Telluride', 2021, 'EX', '3.8L V6', 'Automatic', 'SUV', 51200, 'images/2021 Kia Telluride EX.jpg', 25700.00),
+(9, '1GCUYDED7HZ123456', 'Silverado', 'Chevrolet', 'Silverado 1500', 2017, 'LT', '5.3L V8', 'Automatic', 'Truck', 112300, 'images/2017 Chevrolet Silverado 1500 LT.webp', 20500.00);
 
 -- ============================================================
 -- USER / VEHICLE ACCESS
